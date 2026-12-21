@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Saved Templates - Get Verified{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <div>
+            <h1>Saved Templates</h1>
+            <p>Reopen, duplicate, delete, or run saved layouts with any CSV file.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('files.select_image') }}">New Template</a>
+    </div>
+
+    {% if templates %}
+    <div class="card table-wrap" style="padding:0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Base Image</th>
+                    <th>Default CSV</th>
+                    <th>Fields</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tpl in templates %}
+                <tr>
+                    <td><strong>{{ tpl.name }}</strong></td>
+                    <td>{{ tpl.image }}</td>
+                    <td>{{ tpl.csv or '—' }}</td>
+                    <td><span class="badge badge-info">{{ tpl.placement_count }}</span></td>
+                    <td>{{ tpl.updated_label }}</td>
+                    <td>
+                        <div class="actions-row">
+                            <a class="btn btn-primary btn-sm" href="{{ url_for('templates_bp.editor', template=tpl.id) }}">Edit</a>
+                            <form class="inline-form" method="POST" action="{{ url_for('templates_bp.duplicate_template_view', template_id=tpl.id) }}">
+                                <button type="submit" class="btn btn-outline btn-sm">Duplicate</button>
+                            </form>
+                            <form class="inline-form" method="POST" action="{{ url_for('templates_bp.delete_template_view', template_id=tpl.id) }}" onsubmit="return confirm('Delete this template?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <p>No saved templates yet.</p>
+        <a class="btn btn-primary" href="{{ url_for('files.select_image') }}">Create Your First Template</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

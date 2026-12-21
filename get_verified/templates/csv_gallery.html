@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}CSV Files - Get Verified{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <div>
+            <h1>Uploaded CSV Files</h1>
+            <p>Inspect rows, verify detected email columns, or remove old CSV files.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('files.index') }}">Upload New</a>
+    </div>
+
+    {% if csv_files %}
+    <div class="card table-wrap" style="padding:0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Filename</th>
+                    <th>Rows</th>
+                    <th>Columns</th>
+                    <th>Detected Email Column</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in csv_files %}
+                <tr>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.rows }}</td>
+                    <td>{{ item.columns }}</td>
+                    <td>
+                        {% if item.email_col %}
+                            <span class="badge badge-sent">{{ item.email_col }}</span>
+                        {% else %}
+                            <span class="badge badge-pending">None detected</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions-row">
+                            <a class="btn btn-outline btn-sm" href="{{ url_for('files.csv_preview', filename=item.name) }}">Preview</a>
+                            <a class="btn btn-primary btn-sm" href="{{ url_for('files.select_image') }}">Use</a>
+                            <form class="inline-form" method="POST" action="{{ url_for('files.delete_csv', filename=item.name) }}" onsubmit="return confirm('Delete this CSV file?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <p>No CSV files uploaded yet.</p>
+        <a class="btn btn-primary" href="{{ url_for('files.index') }}">Upload a CSV</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

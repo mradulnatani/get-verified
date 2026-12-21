@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Template Editor - Get Verified{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="editor-shell">
+    <aside class="editor-sidebar">
+        <div class="editor-section">
+            <h3>Template Details</h3>
+            <div class="field-group" style="margin-bottom:10px;">
+                <label for="templateName">Template Name</label>
+                <input id="templateName" type="text" value="{{ initial_data.template_name }}" placeholder="e.g. Workshop Certificate">
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+                <label for="csvSelect">CSV File</label>
+                <select id="csvSelect">
+                    {% for f in csv_files %}
+                        <option value="{{ f }}" {% if f == csv_file %}selected{% endif %}>{{ f }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="editor-section">
+            <h3>CSV Fields (Drag onto image)</h3>
+            <div class="var-list" id="csvFields">
+                {% for col in columns %}
+                    <div class="var-tag" draggable="true" data-col="{{ col }}">{{ col }}</div>
+                {% endfor %}
+            </div>
+            <button type="button" id="addStaticBtn" class="btn btn-outline btn-sm btn-block" style="margin-top:10px;">+ Add Static Text</button>
+        </div>
+
+        <div class="editor-section" id="inspectorSection">
+            <h3>Selected Field Style</h3>
+            <div id="noSelectionHint" style="font-size:13px; color:var(--muted);">
+                Click a field on the canvas to edit its text, size, font, color, or alignment.
+            </div>
+            <div id="inspectorControls" style="display:none;">
+                <div class="field-group" id="staticTextGroup" style="display:none; margin-bottom:10px;">
+                    <label for="staticTextInput">Static Text</label>
+                    <input id="staticTextInput" type="text" placeholder="Enter custom text">
+                </div>
+
+                <div class="control-grid">
+                    <div>
+                        <label for="fontSize">Size (px)</label>
+                        <input id="fontSize" type="number" min="6" max="400" value="40">
+                    </div>
+                    <div>
+                        <label for="fontColor">Color</label>
+                        <input id="fontColor" type="color" value="#000000" style="width:100%; height:37px; padding:2px; border:1px solid #cbd5e1; border-radius:8px; cursor:pointer;">
+                    </div>
+                </div>
+
+                <div class="field-group" style="margin-top:10px; margin-bottom:0;">
+                    <label for="fontFamily">Font Family</label>
+                    <select id="fontFamily">
+                        <option value="sans">Sans Serif (DejaVu Sans)</option>
+                        <option value="serif">Serif (DejaVu Serif)</option>
+                        <option value="mono">Monospace (DejaVu Mono)</option>
+                    </select>
+                </div>
+
+                <div class="style-toggles">
+                    <button type="button" id="boldBtn">B</button>
+                    <button type="button" id="italicBtn"><em>I</em></button>
+                </div>
+
+                <div class="style-toggles" style="margin-top:6px;">
+                    <button type="button" data-align="left">Left</button>
+                    <button type="button" data-align="center">Center</button>
+                    <button type="button" data-align="right">Right</button>
+                </div>
+
+                <button type="button" id="deleteFieldBtn" class="btn btn-danger btn-sm btn-block" style="margin-top:10px;">Delete Field</button>
+            </div>
+        </div>
+
+        <div class="editor-section">
+            <h3>Save &amp; Generate</h3>
+            <div class="field-group" style="margin-bottom:10px;">
+                <label for="outputFormat">Output Format</label>
+                <select id="outputFormat">
+                    <option value="png">PNG Images</option>
+                    <option value="pdf">PDF Documents</option>
+                </select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <button type="button" id="saveBtn" class="btn btn-primary btn-block">Save Template</button>
+                <button type="button" id="generateBtn" class="btn btn-success btn-block">Generate Batch ({{ initial_data.total_rows }} rows)</button>
+                <button type="button" id="serverPreviewBtn" class="btn btn-outline btn-block">Exact Server Preview</button>
+                <a id="openBatchLink" class="btn btn-dark btn-block" style="display:none;" href="#">Open Generated Batch &rarr;</a>
+            </div>
+            <div id="statusMsg" class="status-msg"></div>
+        </div>
+    </aside>
+
+    <section class="editor-main">
+        <div class="editor-toolbar">
+            <div class="actions-row">
+                <button type="button" id="undoBtn" class="btn btn-outline btn-sm" disabled>Undo</button>
+                <button type="button" id="redoBtn" class="btn btn-outline btn-sm" disabled>Redo</button>
+                <label style="display:inline-flex; align-items:center; gap:6px; margin:0; font-weight:500; font-size:13px; cursor:pointer;">
+                    <input type="checkbox" id="showSampleToggle" checked>
+                    Show sample data
+                </label>
+            </div>
+            <div class="actions-row" id="rowStepper">
+                <button type="button" id="prevRowBtn" class="btn btn-outline btn-sm">&larr;</button>
+                <span id="rowLabel" style="font-size:13px; font-weight:600; color:var(--muted);">Row 1 / {{ initial_data.total_rows }}</span>
+                <button type="button" id="nextRowBtn" class="btn btn-outline btn-sm">&rarr;</button>
+            </div>
+        </div>
+
+        <div class="canvas-area">
+            <div class="canvas-stage" id="canvasStage">
+                <img id="mainImage" src="{{ url_for('files.serve_upload', filename=image) }}" alt="{{ image }}">
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="modal-backdrop" id="previewModal">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong>Server-Rendered Preview (Pillow)</strong>
+            <button type="button" id="closeModalBtn" class="btn btn-outline btn-sm">Close</button>
+        </div>
+        <img id="serverPreviewImg" src="" alt="Server rendered preview">
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.EDITOR_INITIAL = {{ initial_data|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}

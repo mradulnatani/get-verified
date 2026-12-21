@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Select CSV - Get Verified{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <div>
+            <h1>Step 2: Select a CSV File</h1>
+            <p>Pairing with image: <strong>{{ image }}</strong></p>
+        </div>
+        <a class="btn btn-outline" href="{{ url_for('files.select_image') }}">Change Image</a>
+    </div>
+
+    {% if csv_files %}
+    <div class="card table-wrap" style="padding:0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>CSV File</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for csv in csv_files %}
+                <tr>
+                    <td><strong>{{ csv }}</strong></td>
+                    <td>
+                        <div class="actions-row">
+                            <a class="btn btn-outline btn-sm" href="{{ url_for('files.csv_preview', filename=csv) }}">Preview</a>
+                            <a class="btn btn-primary btn-sm" href="{{ url_for('templates_bp.editor', image=image, csv=csv) }}">Open in Editor</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <p>No CSV files uploaded yet.</p>
+        <a class="btn btn-primary" href="{{ url_for('files.index') }}">Upload CSV</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

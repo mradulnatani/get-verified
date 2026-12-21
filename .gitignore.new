@@ -1,0 +1,56 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Testing / caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime / secrets
+.env
+.envrc
+.venv
+env/
+venv/
+ENV/
+*.log
+
+# Editor swap / temporary files
+*.swp
+*.swo
+*.swn
+*.swm
+*.swl
+*.swk
+*.swj
+*.swi
+*.swh
+*.swg
+*~
+.DS_Store
+.vscode/
+.idea/
+
+# Runtime user data
+uploads/*
+!uploads/.gitkeep
+generated/*
+!generated/.gitkeep
+templates_json/*
+!templates_json/.gitkeep
+templates_data/
+previews/

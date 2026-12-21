@@ -376,28 +376,27 @@ def get_latest_generated_folder():
 
 @app.route("/process_batch", methods=["POST"])
 def process_batch():
-    # -------------------- Case 1: Send emails from preview --------------------
     send_email = request.form.get("send_email") == "true"
     template_name = request.form.get("template_name")
 
+    # -------------------- Case 1: Send emails from preview --------------------
     if send_email and (not template_name or template_name == ""):
+
         folder = get_latest_generated_folder()
         if not folder:
             return jsonify({"status": "error", "message": "No generated batch found"}), 400
 
+        # 🔥 FIX: We always use data.csv inside generated folder
         csv_path = os.path.join(folder, "data.csv")
+
         if not os.path.exists(csv_path):
-            # fallback: check for any CSV in folder
-            csv_files = [f for f in os.listdir(folder) if f.lower().endswith(".csv")]
-            if csv_files:
-                csv_path = os.path.join(folder, csv_files[0])
-            else:
-                return jsonify({"status": "error", "message": "CSV missing in batch folder"}), 400
+            return jsonify({"status": "error", "message": "data.csv missing inside generated folder"}), 400
 
         result = send_batch_emails(csv_path, folder)
+
         return jsonify({"status": "ok", "email_results": result})
 
-    # -------------------- Case 2: Generate images from editor --------------------
+    # -------------------- Case 2: Generate images --------------------
     if not template_name:
         return jsonify({"status": "error", "message": "No template_name provided"}), 400
 
@@ -405,7 +404,6 @@ def process_batch():
     if not os.path.exists(template_path):
         return jsonify({"status": "error", "message": "Template JSON not found"}), 400
 
-    # Load template JSON
     with open(template_path) as f:
         template = json.load(f)
 
@@ -413,7 +411,6 @@ def process_batch():
     csv_file = template.get("csv")
     placements = template.get("placements")
 
-    # CSV validation
     csv_path = os.path.join(UPLOAD_FOLDER, csv_file)
     if not os.path.exists(csv_path):
         return jsonify({"status": "error", "message": f"CSV not found: {csv_file}"}), 400
@@ -424,13 +421,19 @@ def process_batch():
     if not rows:
         return jsonify({"status": "error", "message": "CSV is empty"}), 400
 
-    # Output directory
     timestamp = int(time.time())
     out_dir = os.path.join(GENERATED_FOLDER, f"{template_name}_{timestamp}")
     os.makedirs(out_dir, exist_ok=True)
+
+    # Copy CSV as data.csv always
     shutil.copy(csv_path, os.path.join(out_dir, "data.csv"))
 
-    # -------------------- Image generation (UNCHANGED) --------------------
+    # Copy template JSON
+    template_json_path = os.path.join(TEMPLATE_DIR, template_name + ".json")
+    if os.path.exists(template_json_path):
+        shutil.copy(template_json_path, os.path.join(out_dir, template_name + ".json"))
+
+    # -------------------- Image generation --------------------
     for idx, row in enumerate(rows):
         img_path = os.path.join(UPLOAD_FOLDER, image_file)
         base = Image.open(img_path).convert("RGBA")
@@ -459,10 +462,11 @@ def process_batch():
 
         base.save(os.path.join(out_dir, f"{idx}.png"), format="PNG")
 
-    # -------------------- Optional: Send emails after generation ----------------
+    # Send emails if requested
     email_results = None
     if send_email:
-        email_results = send_batch_emails(csv_path, out_dir)
+        # 🔥 Now email process always uses data.csv (just like preview flow)
+        email_results = send_batch_emails(os.path.join(out_dir, "data.csv"), out_dir)
 
     return jsonify({
         "status": "ok",
@@ -470,6 +474,7 @@ def process_batch():
         "generated_folder": out_dir,
         "email_results": email_results
     })
+
 
 
 @app.route("/save_template_new", methods=["POST"])
@@ -521,19 +526,6 @@ def preview_latest():
 
     return render_template("preview.html", images=images, template_name=latest)
 
-
-
-def get_latest_generated_folder():
-    base_path = GENERATED_FOLDER
-    folders = [f for f in os.listdir(base_path) if os.path.isdir(os.path.join(base_path, f))]
-    if not folders:
-        return None
-    latest = sorted(
-        folders,
-        key=lambda x: os.path.getmtime(os.path.join(base_path, x)),
-        reverse=True
-    )[0]
-    return os.path.join(base_path, latest)
 
 if __name__ == "__main__":
     app.run(debug=True)

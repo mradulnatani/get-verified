@@ -1,0 +1,24 @@
+{
+  "id": "1_1797845668_dcfb",
+  "name": "1",
+  "image": "1.png",
+  "csv": "Certificate testing(1).csv",
+  "placements": [
+    {
+      "id": "fld_c4jbii7",
+      "kind": "column",
+      "col": "Name",
+      "text": "",
+      "x": 0.4204081632653061,
+      "y": 0.5123764343064016,
+      "font_size": 40,
+      "color": "#000000",
+      "align": "left",
+      "font_family": "sans",
+      "bold": true,
+      "italic": false
+    }
+  ],
+  "created_at": 1797845668,
+  "updated_at": 1797845707
+}

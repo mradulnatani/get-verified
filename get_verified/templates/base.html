@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Get Verified{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="{{ url_for('files.index') }}">Get Verified</a>
+        <nav>
+            <a href="{{ url_for('files.index') }}" class="{% if request.endpoint == 'files.index' %}active{% endif %}">Upload</a>
+            <a href="{{ url_for('files.gallery') }}" class="{% if request.endpoint == 'files.gallery' %}active{% endif %}">Images</a>
+            <a href="{{ url_for('files.csv_gallery') }}" class="{% if request.endpoint in ('files.csv_gallery', 'files.csv_preview') %}active{% endif %}">CSV Files</a>
+            <a href="{{ url_for('templates_bp.templates_list') }}" class="{% if request.endpoint == 'templates_bp.templates_list' %}active{% endif %}">Templates</a>
+            <a href="{{ url_for('batches.batches_list') }}" class="{% if request.endpoint in ('batches.batches_list', 'batches.preview_batch') %}active{% endif %}">Batches</a>
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flashes">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block footer %}
+    <footer class="footer">
+        Get Verified &mdash; Bulk Certificate Generation &amp; Delivery
+    </footer>
+    {% endblock %}
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

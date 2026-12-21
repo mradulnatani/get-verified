@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Get Verified - Certificate Automation{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <section class="card hero">
+        <h1>Get Verified</h1>
+        <p>
+            Generate personalized certificates, badges, or scorecards from a base image template and a CSV file.
+            Place fields accurately in the visual editor, preview real rows, download as ZIP or PDF, and track email delivery.
+        </p>
+
+        <div class="features">
+            <div class="feature-box">
+                <h3>Accurate Visual Editor</h3>
+                <p>Scaled font preview, left/center/right alignment, Sans/Serif/Mono fonts, static text, and undo/redo.</p>
+            </div>
+            <div class="feature-box">
+                <h3>Reusable Templates</h3>
+                <p>Save named templates, reopen and edit placements, duplicate, or run them against new CSV files.</p>
+            </div>
+            <div class="feature-box">
+                <h3>Batch Export</h3>
+                <p>Generate PNG or PDF batches, inspect every recipient card, and download individual files or a full ZIP.</p>
+            </div>
+            <div class="feature-box">
+                <h3>Email Automation</h3>
+                <p>Send with custom placeholders, send a test email first, track live progress, and retry failed deliveries.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="card upload-card">
+        <h2 style="margin-top:0;">Upload Source Files</h2>
+        <p style="color:var(--muted); margin-top:-6px; font-size:14px;">
+            Upload both files to jump straight into the editor, or upload one file at a time.
+        </p>
+
+        <form action="{{ url_for('files.upload') }}" method="POST" enctype="multipart/form-data">
+            <div class="field-group">
+                <label for="csvFile">CSV Data File (.csv)</label>
+                <div class="file-input">
+                    <input id="csvFile" type="file" name="csvFile" accept=".csv">
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label for="imageFile">Base Certificate Image (.png, .jpg, .jpeg, .webp)</label>
+                <div class="file-input">
+                    <input id="imageFile" type="file" name="imageFile" accept=".png,.jpg,.jpeg,.webp,image/*">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Upload &amp; Continue</button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <div class="actions-row" style="justify-content:center;">
+            <a class="btn btn-outline" href="{{ url_for('files.select_image') }}">Use Existing Files</a>
+            <a class="btn btn-outline" href="{{ url_for('templates_bp.templates_list') }}">Saved Templates</a>
+            <a class="btn btn-outline" href="{{ url_for('batches.batches_list') }}">View Batches</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

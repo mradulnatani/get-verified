@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Images - Get Verified{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <div>
+            <h1>Uploaded Images</h1>
+            <p>Select a base image to pair with a CSV file, or manage uploaded files.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('files.index') }}">Upload New</a>
+    </div>
+
+    {% if images %}
+    <div class="grid">
+        {% for img in images %}
+        <div class="media-card">
+            <img src="{{ url_for('files.serve_upload', filename=img) }}" alt="{{ img }}" loading="lazy">
+            <p class="filename">{{ img }}</p>
+            <div class="actions-row">
+                <a class="btn btn-primary btn-sm" href="{{ url_for('files.select_csv', image=img) }}">Use Image</a>
+                <form class="inline-form" method="POST" action="{{ url_for('files.delete_image', filename=img) }}" onsubmit="return confirm('Delete this image?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <p>No images uploaded yet.</p>
+        <a class="btn btn-primary" href="{{ url_for('files.index') }}">Upload an Image</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

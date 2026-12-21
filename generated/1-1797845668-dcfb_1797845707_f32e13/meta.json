@@ -1,0 +1,73 @@
+{
+  "id": "1-1797845668-dcfb_1797845707_f32e13",
+  "template_id": "1_1797845668_dcfb",
+  "template_name": "1",
+  "image": "1.png",
+  "csv": "Certificate testing(1).csv",
+  "output_format": "png",
+  "columns": [
+    "Name",
+    "email",
+    "class",
+    "status"
+  ],
+  "email_column": "email",
+  "name_column": "Name",
+  "created_at": 1797845709,
+  "items": [
+    {
+      "index": 0,
+      "filename": "001_shubhansh.png",
+      "recipient_name": "shubhansh",
+      "email": "shubhanshsharma030604@gmail.com",
+      "status": "pending",
+      "sent_at": null,
+      "error": null
+    },
+    {
+      "index": 1,
+      "filename": "002_rudransh.png",
+      "recipient_name": "rudransh",
+      "email": "rudranshpardeshi12@gmail.com",
+      "status": "pending",
+      "sent_at": null,
+      "error": null
+    },
+    {
+      "index": 2,
+      "filename": "003_ashwin.png",
+      "recipient_name": "Ashwin",
+      "email": "ashwinchouhan567@gmail.com",
+      "status": "pending",
+      "sent_at": null,
+      "error": null
+    },
+    {
+      "index": 3,
+      "filename": "004_roshni.png",
+      "recipient_name": "roshni",
+      "email": "roshniverma93409@gmail.com",
+      "status": "pending",
+      "sent_at": null,
+      "error": null
+    },
+    {
+      "index": 4,
+      "filename": "005_suhana.png",
+      "recipient_name": "Suhana",
+      "email": "thakursuhana07@gmail.com",
+      "status": "pending",
+      "sent_at": null,
+      "error": null
+    },
+    {
+      "index": 5,
+      "filename": "006_mridul.png",
+      "recipient_name": "mridul",
+      "email": "mradulnatani0@gmail.com",
+      "status": "pending",
+      "sent_at": null,
+      "error": null
+    }
+  ]
+}
