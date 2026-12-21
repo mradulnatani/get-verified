@@ -65,8 +65,7 @@ pip install -r requirements.txt
 ### 2. Configure environment variables
 
 ```bash
-cp .env.example .env
-# Edit .env with your SECRET_KEY and SMTP credentials (optional for ZIP-only usage)
+pip install -r requirements.txt
 ```
 
 ### 3. Run the application
