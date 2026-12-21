@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Batch Preview - {{ meta.template_name }} - Get Verified{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <div>
+            <h1>{{ meta.template_name }}</h1>
+            <p>Batch <code>{{ batch_id }}</code> &bull; Created {{ created_label }} &bull; Format: {{ meta.output_format|upper }}</p>
+        </div>
+        <div class="actions-row">
+            {% if meta.template_id %}
+                <a class="btn btn-outline" href="{{ url_for('templates_bp.editor', template=meta.template_id) }}">Back to Editor</a>
+            {% endif %}
+            <a class="btn btn-primary" href="{{ url_for('batches.download_zip', batch_id=batch_id) }}">Download All (ZIP)</a>
+        </div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="label">Total</div>
+            <div class="value" id="statTotal">{{ counts.total }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Sent</div>
+            <div class="value" id="statSent" style="color:var(--success);">{{ counts.sent }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Failed</div>
+            <div class="value" id="statFailed" style="color:var(--danger);">{{ counts.failed }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Pending</div>
+            <div class="value" id="statPending" style="color:var(--muted);">{{ counts.pending }}</div>
+        </div>
+    </div>
+
+    <section class="card" style="margin-bottom:24px;">
+        <h2 style="margin-top:0; font-size:20px;">Email Delivery</h2>
+        {% if not smtp_configured %}
+            <div class="flash error" style="margin-bottom:14px;">
+                SMTP credentials are not configured in <code>.env</code> (<code>EMAIL_HOST</code>, <code>EMAIL_USER</code>, <code>EMAIL_PASSWORD</code>). You can still download all certificates as a ZIP.
+            </div>
+        {% endif %}
+
+        <div class="control-grid" style="margin-bottom:12px;">
+            <div>
+                <label for="emailSubject">Subject (supports <code>{column}</code> placeholders)</label>
+                <input id="emailSubject" type="text" value="{{ default_subject }}">
+            </div>
+            <div>
+                <label for="emailColumn">Email Column</label>
+                <select id="emailColumn">
+                    <option value="">-- Auto-detect --</option>
+                    {% for col in meta.columns %}
+                        <option value="{{ col }}" {% if col == meta.email_column %}selected{% endif %}>{{ col }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label for="emailBody">Message Body
+                {% if meta.columns %}
+                    <span style="font-weight:400; color:var(--muted); font-size:12px;">
+                        (Available: {% for col in meta.columns %}<code>{{ "{" ~ col ~ "}" }}</code>{% if not loop.last %}, {% endif %}{% endfor %})
+                    </span>
+                {% endif %}
+            </label>
+            <textarea id="emailBody" rows="4">{{ default_body }}</textarea>
+        </div>
+
+        <div class="actions-row" style="justify-content:space-between;">
+            <div class="actions-row">
+                <button type="button" id="sendAllBtn" class="btn btn-primary" {% if not smtp_configured %}disabled{% endif %}>Send Pending Emails</button>
+                <button type="button" id="retryFailedBtn" class="btn btn-outline" {% if not smtp_configured or counts.failed == 0 %}disabled{% endif %}>Retry Failed</button>
+            </div>
+            <div class="actions-row">
+                <input id="testEmailInput" type="email" placeholder="test@example.com" style="width:220px;">
+                <button type="button" id="sendTestBtn" class="btn btn-dark" {% if not smtp_configured %}disabled{% endif %}>Send Test</button>
+            </div>
+        </div>
+
+        <div id="progressWrap" style="display:none; margin-top:12px;">
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div id="progressText" style="font-size:13px; color:var(--muted);"></div>
+        </div>
+        <div id="emailStatus" class="status-msg"></div>
+    </section>
+
+    <div class="preview-grid">
+        {% for item in meta['items'] %}
+        <div class="preview-card" data-index="{{ item.index }}">
+            {% if meta.output_format == 'pdf' %}
+                <div class="pdf-placeholder">PDF: {{ item.filename }}</div>
+            {% else %}
+                <img src="{{ url_for('batches.serve_generated', batch_id=batch_id, filename=item.filename) }}" alt="{{ item.recipient_name }}" loading="lazy">
+            {% endif %}
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div>
+                    <div style="font-weight:700; font-size:14px;">{{ item.recipient_name }}</div>
+                    <div style="font-size:12px; color:var(--muted); word-break:break-all;">{{ item.email or 'No email' }}</div>
+                </div>
+                <span class="badge badge-{{ item.status or 'pending' }}" data-badge="{{ item.index }}">{{ (item.status or 'pending')|capitalize }}</span>
+            </div>
+            <div style="font-size:12px; color:var(--danger); min-height:0;" data-error="{{ item.index }}">{{ item.error or '' }}</div>
+            <div class="actions-row">
+                <a class="btn btn-outline btn-sm" href="{{ url_for('batches.download_single', batch_id=batch_id, filename=item.filename) }}">Download</a>
+                <a class="btn btn-outline btn-sm" href="{{ url_for('batches.serve_generated', batch_id=batch_id, filename=item.filename) }}" target="_blank">Open</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.PREVIEW_BATCH_ID = {{ batch_id|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/preview.js') }}"></script>
+{% endblock %}

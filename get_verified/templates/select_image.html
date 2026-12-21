@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Select Image - Get Verified{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <div>
+            <h1>Step 1: Select a Base Image</h1>
+            <p>Choose the certificate image you want to place CSV fields onto.</p>
+        </div>
+        <a class="btn btn-outline" href="{{ url_for('files.index') }}">Upload New</a>
+    </div>
+
+    {% if images %}
+    <div class="grid">
+        {% for img in images %}
+        <div class="media-card">
+            <img src="{{ url_for('files.serve_upload', filename=img) }}" alt="{{ img }}" loading="lazy">
+            <p class="filename">{{ img }}</p>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('files.select_csv', image=img) }}">Use This Image</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+        <p>No uploaded images available yet.</p>
+        <a class="btn btn-primary" href="{{ url_for('files.index') }}">Upload Image</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

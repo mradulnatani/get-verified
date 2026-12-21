@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Preview {{ filename }} - Get Verified{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <div>
+            <h1>{{ filename }}</h1>
+            <p>Showing {{ rows|length }} of {{ total_rows }} row(s).</p>
+        </div>
+        <div class="actions-row">
+            <a class="btn btn-outline" href="{{ url_for('files.serve_upload', filename=filename) }}">Download Raw</a>
+            <a class="btn btn-primary" href="{{ url_for('files.csv_gallery') }}">Back to CSV Files</a>
+        </div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="label">Total Rows</div>
+            <div class="value">{{ total_rows }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Columns</div>
+            <div class="value">{{ headers|length }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Email Column</div>
+            <div class="value" style="font-size:18px;">{{ email_col or 'Not found' }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Invalid/Missing Emails</div>
+            <div class="value" style="color: {{ 'var(--danger)' if invalid_emails else 'var(--success)' }};">{{ invalid_emails }}</div>
+        </div>
+    </div>
+
+    <div class="card table-wrap" style="padding:0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    {% for h in headers %}
+                        <th>{{ h }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    {% for h in headers %}
+                        <td>{{ row.get(h, '') }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

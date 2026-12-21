@@ -158,7 +158,7 @@
         <!-- Email Section -->
         <div class="email-box">
             <div class="email-title">Send Certificates to Email</div>
-            <button class="send-btn">Send Emails</button>
+            <button id="sendEmailsBtn" class="send-btn">Send Emails</button>
             <div id="status" class="status"></div>
         </div>
 
@@ -180,43 +180,51 @@
     </div>
 
 <script>
-    // Pass template_name safely to JS
-    const TEMPLATE_NAME = {{ template_name|tojson }};
+document.addEventListener("DOMContentLoaded", function () {
 
-    async function sendEmails() {
-        const statusEl = document.getElementById("status");
+    const sendBtn = document.getElementById("sendEmailsBtn");
+    const statusEl = document.getElementById("status");
+
+    sendBtn.addEventListener("click", async function () {
+
+        console.log("🔥 Send Emails button clicked!");
         statusEl.textContent = "Sending emails...";
 
         const form = new FormData();
         form.append("send_email", "true");
-        form.append("template_name", TEMPLATE_NAME);
+        form.append("template_name", "");
 
         try {
+            console.log("📡 Sending request to backend...");
             const res = await fetch("/process_batch", {
                 method: "POST",
                 body: form
             });
 
+            console.log("📩 Response received", res);
+
             const data = await res.json();
+            console.log("🔍 Parsed JSON:", data);
 
             if (res.ok && data.status === "ok") {
                 let msg = "Emails sent successfully!\n";
                 if (data.email_results) {
                     data.email_results.forEach(r => {
-                        msg += `Row ${r[0]}: ${r[1] ? "Sent" : "Failed ("+r[2]+")"}\n`;
+                        msg += `Row ${r[0]}: ${r[1] ? "Sent" : "Failed (" + r[2] + ")" }\n`;
                     });
                 }
                 statusEl.textContent = msg;
             } else {
                 statusEl.textContent = "Error: " + (data.message || "Unknown error");
             }
-        } catch (err) {
-            statusEl.textContent = "Error: Could not send request. See console.";
-            console.error(err);
-        }
-    }
 
-    document.querySelector(".send-btn").addEventListener("click", sendEmails);
+        } catch (err) {
+            console.error("❌ Fetch Error:", err);
+            statusEl.textContent = "Error: Could not send request.";
+        }
+    });
+
+});
 </script>
 
 </body>
